@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+   
+    <title>Digital Suggestion Box</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+     <div id="adminLogin">
+    <h2>Admin Login</h2>
+
+    <input type="text" id="adminUsername"
+    placeholder="Enter username">
+
+    <input type="password" id="adminPassword"
+    placeholder="Enter password">
+
+    <button onclick="adminLogin()">Login</button>
+
+    <p id="loginMessage"></p>
+</div>
+<button onclick="adminLogout()" id="logoutBtn" style="display:none;">
+    Logout
+</button>
+    <h1>Digital Suggestion Box</h1>
+<p>Share your ideas to improve local governance</p>
+<label for="department">Select Department:</label>
+
+<select id="department">
+    <option value="">Choose Department</option>
+    <option value="Water Supply">Water Supply</option>
+    <option value="Road Development">Road Development</option>
+    <option value="Electricity">Electricity</option>
+    <option value="Sanitation">Sanitation</option>
+    <option value="Public Health">Public Health</option>
+    <option value="Education">Education</option>
+</select>
+<textarea id="suggestion" placeholder="Enter your suggestion"></textarea>
+
+    <button onclick="addSuggestion()">Submit</button>
+
+   <h2>Suggestions</h2>
+   <input type="text" id="searchInput"
+placeholder="Search by department..."
+onkeyup="searchSuggestions()">
+
+<h3>Total Suggestions: <span id="totalCount">0</span></h3>
+
+<ul id="list"></ul>
+<button onclick="downloadSuggestions()">Download Suggestions</button>
+    <script src="script.js"></script>
+    function downloadSuggestions() {
+    let data = suggestions.map((s, i) =>
+        `${i + 1}. Suggestion: ${s.text}
+Department: ${s.department}
+Date & Time: ${s.dateTime || "Not available"}`
+    ).join("\n\n");
+
+    let blob = new Blob([data], { type: "text/plain" });
+
+    let link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "suggestions.txt";
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+}
+
+</body>
+</html>
