@@ -20,7 +20,7 @@ editBtn.onclick = function() {
     let updated = prompt("Edit your suggestion:", suggestion.text);
 
     if (updated !== null && updated.trim() !== "") {
-        suggestions[index] = updated;
+        suggestion.text = updated;
         saveSuggestions();
     }
 };
