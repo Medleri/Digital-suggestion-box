@@ -3,12 +3,12 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+ apiKey: "AIzaSyCg5sniPOqNJUl-MneJh9merN_cBRPU7KY",
+  authDomain: "digital-suggestion-box-89dc3.firebaseapp.com",
+  projectId: "digital-suggestion-box-89dc3",
+  storageBucket: "digital-suggestion-box-89dc3.firebasestorage.app",
+  messagingSenderId: "887743915052",
+  appId: "1:887743915052:web:2fe2f4125236ed7a62dd89"
 };
 
 const app = initializeApp(firebaseConfig);
