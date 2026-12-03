@@ -50,8 +50,10 @@ onkeyup="searchSuggestions()">
 
 <ul id="list"></ul>
 <button onclick="downloadSuggestions()">Download Suggestions</button>
-    <script src="script.js"></script>
-    function downloadSuggestions() {
+<script type="module" src="script.js"></script>
+ 
+<script>
+function downloadSuggestions() {
     let data = suggestions.map((s, i) =>
         `${i + 1}. Suggestion: ${s.text}
 Department: ${s.department}
@@ -59,14 +61,12 @@ Date & Time: ${s.dateTime || "Not available"}`
     ).join("\n\n");
 
     let blob = new Blob([data], { type: "text/plain" });
-
     let link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "suggestions.txt";
     link.click();
-
     URL.revokeObjectURL(link.href);
 }
-
+</script>
 </body>
 </html>
