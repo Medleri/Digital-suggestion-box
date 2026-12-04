@@ -1,74 +1,56 @@
-import { db, auth } from "./firebase.js";
-
-import {
-    collection,
-    addDoc,
-    getDocs,
-    updateDoc,
-    deleteDoc,
-    doc,
-    onSnapshot
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
-
-import {
-    signInWithEmailAndPassword,
-    signOut
-} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-
-let suggestions = [];
-
-const suggestionsRef = collection(db, "suggestions");
+let suggestions = JSON.parse(
+    localStorage.getItem("suggestions") || "[]"
+);
 
 function displaySuggestions() {
     let list = document.getElementById("list");
-    let search = document.getElementById("searchInput").value.toLowerCase();
+
+    if (!list) return;
 
     list.innerHTML = "";
 
-    let filtered = suggestions.filter(s =>
-        (s.department || "").toLowerCase().includes(search)
-    );
+    let totalCount = document.getElementById("totalCount");
 
-    document.getElementById("totalCount").textContent = suggestions.length;
+    if (totalCount) {
+        totalCount.textContent = suggestions.length;
+    }
 
-    filtered.forEach(suggestion => {
+    suggestions.forEach((suggestion, index) => {
         let li = document.createElement("li");
 
-        li.textContent =
-            suggestion.text + " (Department: " +
-            suggestion.department + ") | Date & Time: " +
-            (suggestion.dateTime || "Not available");
+        let text = typeof suggestion === "string"
+            ? suggestion
+            : suggestion.text;
+
+        let department = suggestion.department || "Not specified";
+        let dateTime = suggestion.dateTime || "";
+
+        li.textContent = text + " | Department: " +
+            department + " | " + dateTime + " ";
 
         let editBtn = document.createElement("button");
         editBtn.textContent = "Edit";
 
-        editBtn.onclick = async function () {
-            if (!auth.currentUser) {
-                alert("Admin login required!");
-                return;
-            }
+        editBtn.onclick = function() {
+            let updated = prompt("Edit suggestion:", text);
 
-            let updated = prompt("Edit suggestion:", suggestion.text);
+            if (updated !== null && updated.trim() !== "") {
+                if (typeof suggestions[index] === "string") {
+                    suggestions[index] = updated;
+                } else {
+                    suggestions[index].text = updated;
+                }
 
-            if (updated && updated.trim() !== "") {
-                await updateDoc(doc(db, "suggestions", suggestion.id), {
-                    text: updated.trim()
-                });
+                saveSuggestions();
             }
         };
 
         let deleteBtn = document.createElement("button");
         deleteBtn.textContent = "Delete";
 
-        deleteBtn.onclick = async function () {
-            if (!auth.currentUser) {
-                alert("Admin login required!");
-                return;
-            }
-
-            if (confirm("Delete this suggestion?")) {
-                await deleteDoc(doc(db, "suggestions", suggestion.id));
-            }
+        deleteBtn.onclick = function() {
+            suggestions.splice(index, 1);
+            saveSuggestions();
         };
 
         li.appendChild(editBtn);
@@ -77,73 +59,51 @@ function displaySuggestions() {
     });
 }
 
-window.addSuggestion = async function () {
+function saveSuggestions() {
+    localStorage.setItem(
+        "suggestions",
+        JSON.stringify(suggestions)
+    );
+    displaySuggestions();
+}
+
+function addSuggestion() {
     let input = document.getElementById("suggestion");
     let value = input.value.trim();
     let department = document.getElementById("department").value;
 
-    if (department === "") {
-        alert("Please select a department!");
-        return;
-    }
+if (department === "") {
+    alert("Please select a department!");
+    return;
+}
 
     if (value === "") {
         alert("Please enter a suggestion!");
         return;
     }
-
-    await addDoc(suggestionsRef, {
-        text: value,
-        department: department,
-        dateTime: new Date().toLocaleString()
-    });
-
+let dateTime = new Date().toLocaleString();
+suggestions.push({
+   text: value,
+department: department,
+dateTime: dateTime
+});
     input.value = "";
-    alert("Suggestion submitted successfully!");
-};
+    saveSuggestions();
+}
 
-window.searchSuggestions = displaySuggestions;
-
-window.downloadSuggestions = function () {
-    let data = suggestions.map((s, i) =>
-        `${i + 1}. Suggestion: ${s.text}\nDepartment: ${s.department}\nDate & Time: ${s.dateTime}`
-    ).join("\n\n");
-
-    let blob = new Blob([data], { type: "text/plain" });
-    let link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "suggestions.txt";
-    link.click();
-    URL.revokeObjectURL(link.href);
-};
-
-window.adminLogin = async function () {
-    let email = document.getElementById("adminUsername").value;
+displaySuggestions();
+function adminLogin() {
+    let username = document.getElementById("adminUsername").value;
     let password = document.getElementById("adminPassword").value;
 
-    try {
-        await signInWithEmailAndPassword(auth, email, password);
-        alert("Admin login successful!");
-        document.getElementById("adminLogin").style.display = "none";
-        document.getElementById("logoutBtn").style.display = "block";
-    } catch (error) {
-        document.getElementById("loginMessage").textContent =
-            "Login failed. Check your email and password.";
+    if (username === "admin" && password === "1234") {
+        window.location.href = "dashboard.html";
+    } else {
+        document.getElementById("loginMessage").innerText =
+            "Invalid username or password!";
     }
-};
+}
 
-window.adminLogout = async function () {
-    await signOut(auth);
-    document.getElementById("adminLogin").style.display = "block";
-    document.getElementById("logoutBtn").style.display = "none";
-    alert("Logged out successfully!");
-};
-
-onSnapshot(suggestionsRef, snapshot => {
-    suggestions = snapshot.docs.map(item => ({
-        id: item.id,
-        ...item.data()
-    }));
-
-    displaySuggestions();
-});
+function adminLogout() {
+    window.location.href = "admin.html";
+}
